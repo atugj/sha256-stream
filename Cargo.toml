@@ -1,0 +1,9 @@
+[package]
+name = "sha256-stream"
+version = "0.1.0"
+edition = "2021"
+authors = ["atugj"]
+description = "Streaming SHA-256 hashing CLI using only the Rust standard library."
+license = "MIT"
+
+[dependencies]
