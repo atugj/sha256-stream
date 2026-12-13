@@ -104,3 +104,42 @@ fn main() {
         process::exit(2);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn arguments(items: &[&str]) -> Vec<String> {
+        items.iter().map(|item| item.to_string()).collect()
+    }
+
+    #[test]
+    fn defaults_to_stdin_and_default_chunk() {
+        let parsed = parse_args(&arguments(&[])).unwrap();
+        assert_eq!(parsed.path, None);
+        assert_eq!(parsed.chunk_size, DEFAULT_CHUNK_SIZE);
+    }
+
+    #[test]
+    fn accepts_positional_path() {
+        let parsed = parse_args(&arguments(&["records.txt"])).unwrap();
+        assert_eq!(parsed.path.as_deref(), Some("records.txt"));
+    }
+
+    #[test]
+    fn accepts_equals_chunk_form() {
+        let parsed = parse_args(&arguments(&["--chunk=1024", "records.txt"])).unwrap();
+        assert_eq!(parsed.chunk_size, 1024);
+        assert_eq!(parsed.path.as_deref(), Some("records.txt"));
+    }
+
+    #[test]
+    fn rejects_zero_chunk() {
+        assert!(parse_args(&arguments(&["--chunk", "0"])).is_err());
+    }
+
+    #[test]
+    fn rejects_unknown_flag() {
+        assert!(parse_args(&arguments(&["--bogus"])).is_err());
+    }
+}
